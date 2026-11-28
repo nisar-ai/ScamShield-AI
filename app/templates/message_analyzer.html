@@ -1,0 +1,391 @@
+
+{% extends "base.html" %}
+
+{% block title %}Message Analyzer · ScamShield AI{% endblock %}
+
+{% block content %}
+<section class="analyzer-page py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Page introduction -->
+    <div class="section-heading mb-4">
+      <p class="eyebrow">
+        <i class="bi bi-shield-check"></i>
+        MESSAGE SECURITY INTELLIGENCE
+      </p>
+
+      <h1>Message Analyzer</h1>
+
+      <p>
+        Examine suspicious SMS messages, WhatsApp conversations,
+        emails and social media messages for potential warning signs.
+      </p>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-translate"></i> English
+        </span>
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-chat-text"></i> Roman Urdu
+        </span>
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-lock"></i> Local analysis
+        </span>
+      </div>
+
+      <p class="small mt-3">
+        <i class="bi bi-info-circle"></i>
+        Prototype rule-based analysis. Urdu-script coverage is limited.
+        No generative AI model is connected, and links are never opened.
+      </p>
+    </div>
+
+    <div class="row g-4 align-items-start">
+
+      <!-- Message input -->
+      <div class="col-lg-6">
+        <div class="analyzer-form h-100">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">
+              <i class="bi bi-pencil-square"></i>
+              Enter a message
+            </h2>
+            <span class="badge rounded-pill border">Step 01</span>
+          </div>
+
+          <p class="small mb-3">
+            Paste the complete message below to examine its wording.
+          </p>
+
+          <form
+            method="post"
+            action="{{ url_for('main.message_analyzer') }}"
+            id="message-form"
+            {% if error %}aria-describedby="form-error"{% endif %}
+          >
+
+            <label for="message" class="form-label fw-semibold">
+              Suspicious message
+            </label>
+
+            <textarea
+              id="message"
+              name="message"
+              class="message-input form-control"
+              maxlength="{{ max_length }}"
+              required
+              placeholder="Example: Congratulations! You have won a free prize. Click this link and pay a delivery fee to claim your reward..."
+              aria-describedby="message-help char-count"
+              aria-invalid="{{ 'true' if error else 'false' }}"
+            >{{ message }}</textarea>
+
+            <div class="form-meta d-flex justify-content-between flex-wrap gap-2 mt-2">
+              <p id="message-help" class="small mb-0">
+                <i class="bi bi-shield-lock"></i>
+                Your text is processed by this application.
+              </p>
+
+              <p id="char-count" class="small mb-0" aria-live="polite">
+                0 / {{ max_length }}
+              </p>
+            </div>
+
+            {% if error %}
+              <div class="form-error mt-3" id="form-error" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ error }}
+              </div>
+            {% endif %}
+
+            <div class="analyzer-actions d-flex flex-wrap gap-2 mt-4">
+
+              <button
+                class="btn btn-accent"
+                type="submit"
+                id="analyze-button"
+              >
+                <i class="bi bi-search"></i>
+                Analyze Message
+              </button>
+
+              <button
+                class="btn btn-quiet"
+                type="button"
+                id="clear-button"
+              >
+                <i class="bi bi-eraser"></i>
+                Clear
+              </button>
+
+              <button
+                class="btn btn-quiet"
+                type="button"
+                id="example-button"
+                data-example="{{ example_message }}"
+              >
+                <i class="bi bi-lightbulb"></i>
+                Try Example
+              </button>
+
+            </div>
+          </form>
+
+          <div class="mt-4 pt-3 border-top">
+            <p class="small mb-2 fw-semibold">
+              <i class="bi bi-info-circle"></i>
+              Before submitting
+            </p>
+            <p class="small mb-0">
+              Avoid including real passwords, OTPs, bank account
+              numbers or other private information.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Analysis result -->
+      <div class="col-lg-6">
+
+        {% if analysis %}
+
+          <section
+            class="result-panel risk-{{ analysis.risk_level|lower }}"
+            id="analysis-result"
+            tabindex="-1"
+            aria-live="polite"
+            aria-labelledby="result-heading"
+          >
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <p class="eyebrow mb-0">
+                <i class="bi bi-activity"></i>
+                ANALYSIS COMPLETE
+              </p>
+              <span class="badge rounded-pill border">Step 02</span>
+            </div>
+
+            <div class="result-heading">
+              <div>
+                <h2 id="result-heading">
+                  Analysis result
+                </h2>
+                <p class="small mb-0">Possible risk assessment</p>
+              </div>
+
+              <span class="risk-badge">
+                {{ analysis.risk_level }}
+              </span>
+            </div>
+
+            <p class="result-summary mt-3">
+              {{ analysis.summary }}
+            </p>
+
+            <!-- Score overview -->
+            <div class="score-list">
+              <div>
+                <dt>Warning signs</dt>
+                <dd>{{ analysis.indicator_count }}</dd>
+              </div>
+
+              <div>
+                <dt>Heuristic score</dt>
+                <dd>{{ analysis.heuristic_score }}</dd>
+              </div>
+            </div>
+
+            <p class="score-note small mt-3">
+              <i class="bi bi-info-circle"></i>
+              The score combines the weights of matched warning signs.
+              It is not a probability or a confirmed threat detection.
+            </p>
+
+            <hr>
+
+            <!-- Warning indicators -->
+            <div class="mb-4">
+              <h3 class="h5 mb-3">
+                <i class="bi bi-exclamation-triangle"></i>
+                Warning signs detected
+              </h3>
+
+              {% if analysis.indicators %}
+                <ul class="indicator-list">
+                  {% for indicator in analysis.indicators %}
+                    <li>
+                      <h4>{{ indicator.title }}</h4>
+                      <p>{{ indicator.explanation }}</p>
+
+                      <p class="matched-text">
+                        <strong>Matched text:</strong>
+                        “{{ indicator.matched_text }}”
+                      </p>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <div class="p-3 border rounded">
+                  <p class="mb-0">
+                    <i class="bi bi-check-circle"></i>
+                    No warning phrase from the current rule list was found.
+                    This does not guarantee that the message is safe.
+                  </p>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Combined indicators -->
+            {% if analysis.combinations %}
+              <div class="mb-4">
+                <h3 class="h5 mb-3">
+                  <i class="bi bi-diagram-3"></i>
+                  Combined warning patterns
+                </h3>
+
+                <ul class="indicator-list">
+                  {% for combination in analysis.combinations %}
+                    <li>
+                      <h4>{{ combination.title }}</h4>
+                      <p>{{ combination.explanation }}</p>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            <hr>
+
+            <!-- Recommendations -->
+            <div class="mb-3">
+              <h3 class="h5 mb-3">
+                <i class="bi bi-shield-check"></i>
+                Recommended safety actions
+              </h3>
+
+              <ul class="advice-list">
+                {% for recommendation in analysis.recommendations %}
+                  <li>{{ recommendation }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-info-circle"></i>
+              {{ analysis.disclaimer }}
+            </div>
+
+          </section>
+
+        {% else %}
+
+          <!-- Empty result state -->
+          <aside
+            class="result-panel result-empty h-100"
+            aria-label="How to use the analyzer"
+          >
+
+            <p class="eyebrow">
+              <i class="bi bi-shield-lock"></i>
+              YOUR ANALYSIS PREVIEW
+            </p>
+
+            <div class="text-center py-4">
+              <div class="display-4 mb-3">
+                <i class="bi bi-chat-square-text"></i>
+              </div>
+
+              <h2 class="h3">
+                Ready to examine a message?
+              </h2>
+
+              <p class="mt-2">
+                Your analysis results will appear here after you
+                submit a message.
+              </p>
+            </div>
+
+            <hr>
+
+            <h3 class="h5 mb-3">
+              Understanding risk levels
+            </h3>
+
+            <ul class="advice-list">
+              <li>
+                <strong>Low:</strong>
+                No warning signs from the current rules were found.
+              </li>
+              <li>
+                <strong>Moderate:</strong>
+                Some suspicious wording or patterns were identified.
+              </li>
+              <li>
+                <strong>High:</strong>
+                Multiple or stronger warning signs were identified.
+              </li>
+            </ul>
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-exclamation-circle"></i>
+              A risk level is an indication for further review,
+              not proof that a message is malicious or safe.
+            </div>
+
+          </aside>
+
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Message analyzer interactions -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const messageInput = document.getElementById("message");
+    const characterCount = document.getElementById("char-count");
+    const clearButton = document.getElementById("clear-button");
+    const exampleButton = document.getElementById("example-button");
+    const messageForm = document.getElementById("message-form");
+    const analyzeButton = document.getElementById("analyze-button");
+
+    if (!messageInput) return;
+
+    function updateCharacterCount() {
+        const maximum = messageInput.maxLength;
+        characterCount.textContent =
+            messageInput.value.length + " / " + maximum;
+    }
+
+    updateCharacterCount();
+
+    messageInput.addEventListener("input", updateCharacterCount);
+
+    clearButton.addEventListener("click", function () {
+        messageInput.value = "";
+        updateCharacterCount();
+        messageInput.focus();
+    });
+
+    exampleButton.addEventListener("click", function () {
+        messageInput.value = exampleButton.dataset.example || "";
+        updateCharacterCount();
+        messageInput.focus();
+    });
+
+    messageForm.addEventListener("submit", function () {
+        if (!messageForm.checkValidity()) return;
+
+        analyzeButton.disabled = true;
+        analyzeButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Analyzing...';
+
+        messageForm.setAttribute("aria-busy", "true");
+    });
+});
+</script>
+
+{% endblock %}

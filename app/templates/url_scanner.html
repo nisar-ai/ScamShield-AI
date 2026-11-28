@@ -1,0 +1,430 @@
+
+{% extends "base.html" %}
+
+{% block title %}URL Scanner · ScamShield AI{% endblock %}
+
+{% block content %}
+
+<section class="analyzer-page py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Page introduction -->
+    <div class="section-heading mb-4">
+
+      <p class="eyebrow">
+        <i class="bi bi-shield-lock"></i>
+        PASSIVE URL SECURITY ANALYSIS
+      </p>
+
+      <h1>URL Security Scanner</h1>
+
+      <p>
+        Examine suspicious website links for potentially dangerous
+        URL patterns before deciding whether to visit them.
+      </p>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-eye"></i> URL inspection
+        </span>
+
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-lock"></i> Passive analysis
+        </span>
+
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-globe"></i> URL structure checks
+        </span>
+      </div>
+
+      <p class="small mt-3">
+        <i class="bi bi-info-circle"></i>
+        The scanner examines URL structure only. It does not visit
+        websites, follow redirects or verify website ownership.
+      </p>
+
+    </div>
+
+    <div class="row g-4 align-items-start">
+
+      <!-- URL input -->
+      <div class="col-lg-6">
+
+        <div class="analyzer-form h-100">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h2 class="h4 mb-0">
+              <i class="bi bi-link-45deg"></i>
+              Enter a URL
+            </h2>
+
+            <span class="badge rounded-pill border">
+              Step 01
+            </span>
+
+          </div>
+
+          <p class="small mb-4">
+            Paste the complete website address you want to inspect.
+          </p>
+
+          <form
+            method="POST"
+            action="{{ url_for('main.url_scanner') }}"
+            id="url-form"
+          >
+
+            <label for="url" class="form-label fw-semibold">
+              Website address
+            </label>
+
+            <div class="input-group mb-2">
+
+              <span class="input-group-text">
+                <i class="bi bi-globe"></i>
+              </span>
+
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="url"
+                name="url"
+                placeholder="https://example.com/login"
+                value="{{ submitted_url }}"
+                maxlength="2048"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="url-help"
+              >
+
+            </div>
+
+            <p id="url-help" class="small mb-3">
+              Enter a complete URL, including its protocol when available.
+            </p>
+
+            <div class="analyzer-actions d-flex flex-wrap gap-2">
+
+              <button
+                type="submit"
+                class="btn btn-accent"
+                id="scan-button"
+              >
+                <i class="bi bi-search"></i>
+                Analyze URL
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-quiet"
+                id="clear-url-button"
+              >
+                <i class="bi bi-eraser"></i>
+                Clear
+              </button>
+
+            </div>
+
+          </form>
+
+          {% if error %}
+
+            <div class="form-error mt-3" role="alert">
+              <i class="bi bi-exclamation-circle"></i>
+              {{ error }}
+            </div>
+
+          {% endif %}
+
+          <div class="mt-4 pt-3 border-top">
+
+            <p class="small fw-semibold mb-2">
+              <i class="bi bi-shield-check"></i>
+              Privacy and safety
+            </p>
+
+            <p class="small mb-0">
+              This scanner does not open the submitted website.
+              Never visit a suspicious link simply because it receives
+              a low-risk result.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Results -->
+      <div class="col-lg-6">
+
+        {% if analysis %}
+
+          <section
+            class="result-panel risk-{{ analysis.risk_level|lower }}"
+            id="url-analysis-result"
+            tabindex="-1"
+            aria-live="polite"
+            aria-labelledby="url-result-heading"
+          >
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+              <p class="eyebrow mb-0">
+                <i class="bi bi-activity"></i>
+                SCAN COMPLETE
+              </p>
+
+              <span class="badge rounded-pill border">
+                Step 02
+              </span>
+
+            </div>
+
+            <div class="result-heading">
+
+              <div>
+                <h2 id="url-result-heading">
+                  Security assessment
+                </h2>
+
+                <p class="small mb-0">
+                  Heuristic URL analysis
+                </p>
+              </div>
+
+              {% if analysis.risk_level == "High" %}
+
+                <span class="risk-badge">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  High risk
+                </span>
+
+              {% elif analysis.risk_level == "Moderate" %}
+
+                <span class="risk-badge">
+                  <i class="bi bi-exclamation-circle"></i>
+                  Moderate risk
+                </span>
+
+              {% else %}
+
+                <span class="risk-badge">
+                  <i class="bi bi-shield-check"></i>
+                  Low indicators
+                </span>
+
+              {% endif %}
+
+            </div>
+
+            <p class="result-summary mt-3">
+              {{ analysis.summary }}
+            </p>
+
+            <hr>
+
+            <!-- Score overview -->
+            <h3 class="h5 mb-3">
+              <i class="bi bi-bar-chart"></i>
+              Risk overview
+            </h3>
+
+            <div class="score-list">
+
+              <div>
+                <dt>Warning signs</dt>
+                <dd>{{ analysis.indicator_count }}</dd>
+              </div>
+
+              <div>
+                <dt>Heuristic score</dt>
+                <dd>{{ analysis.score }}</dd>
+              </div>
+
+            </div>
+
+            <p class="score-note small mt-3">
+              <i class="bi bi-info-circle"></i>
+              The score reflects configured URL warning patterns.
+              It is not a probability or a confirmed threat detection.
+            </p>
+
+            <hr>
+
+            <!-- Indicators -->
+            <div class="mb-4">
+
+              <h3 class="h5 mb-3">
+                <i class="bi bi-exclamation-triangle"></i>
+                Detected warning signs
+              </h3>
+
+              {% if analysis.indicators %}
+
+                <ul class="indicator-list">
+
+                  {% for item in analysis.indicators %}
+
+                    <li>
+
+                      <h4>{{ item.title }}</h4>
+
+                      <p>{{ item.description }}</p>
+
+                      <p class="matched-text">
+                        <strong>Matched text:</strong>
+                        {{ item.matched_text }}
+                      </p>
+
+                    </li>
+
+                  {% endfor %}
+
+                </ul>
+
+              {% else %}
+
+                <div class="p-3 border rounded">
+
+                  <p class="mb-0">
+                    <i class="bi bi-check-circle"></i>
+                    No configured warning patterns were detected.
+                    This does not establish that the website is safe.
+                  </p>
+
+                </div>
+
+              {% endif %}
+
+            </div>
+
+            <hr>
+
+            <!-- Recommendations -->
+            <div class="mb-3">
+
+              <h3 class="h5 mb-3">
+                <i class="bi bi-shield-check"></i>
+                Recommended safety actions
+              </h3>
+
+              <ul class="advice-list">
+
+                {% for recommendation in analysis.recommendations %}
+
+                  <li>{{ recommendation }}</li>
+
+                {% endfor %}
+
+              </ul>
+
+            </div>
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-info-circle"></i>
+              {{ analysis.disclaimer }}
+            </div>
+
+          </section>
+
+        {% else %}
+
+          <!-- Empty state -->
+          <aside
+            class="result-panel result-empty h-100"
+            aria-label="URL scanner information"
+          >
+
+            <p class="eyebrow">
+              <i class="bi bi-shield-lock"></i>
+              YOUR SCAN PREVIEW
+            </p>
+
+            <div class="text-center py-4">
+
+              <div class="display-4 mb-3">
+                <i class="bi bi-globe2"></i>
+              </div>
+
+              <h2 class="h3">
+                Ready to inspect a link?
+              </h2>
+
+              <p class="mt-2">
+                Your URL security assessment will appear here
+                after you submit a website address.
+              </p>
+
+            </div>
+
+            <hr>
+
+            <h3 class="h5 mb-3">
+              What does the scanner examine?
+            </h3>
+
+            <ul class="advice-list">
+
+              <li>Whether the URL uses HTTP or HTTPS.</li>
+
+              <li>Whether it contains a direct IP address.</li>
+
+              <li>Whether suspicious terms appear in the URL.</li>
+
+              <li>Whether unusual URL structures or patterns are present.</li>
+
+            </ul>
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-exclamation-circle"></i>
+              A low-risk result does not guarantee that a website
+              is legitimate or safe.
+            </div>
+
+          </aside>
+
+        {% endif %}
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- URL scanner interactions -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const urlInput = document.getElementById("url");
+    const clearButton = document.getElementById("clear-url-button");
+    const urlForm = document.getElementById("url-form");
+    const scanButton = document.getElementById("scan-button");
+
+    if (!urlInput) return;
+
+    clearButton.addEventListener("click", function () {
+        urlInput.value = "";
+        urlInput.focus();
+    });
+
+    urlForm.addEventListener("submit", function () {
+
+        if (!urlForm.checkValidity()) return;
+
+        scanButton.disabled = true;
+
+        scanButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Analyzing...';
+
+        urlForm.setAttribute("aria-busy", "true");
+
+    });
+
+});
+</script>
+
+{% endblock %}

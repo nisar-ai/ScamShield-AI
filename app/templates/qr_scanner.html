@@ -1,0 +1,540 @@
+
+{% extends "base.html" %}
+
+{% block title %}QR Scanner · ScamShield AI{% endblock %}
+
+{% block content %}
+
+<section class="analyzer-page py-4 py-lg-5">
+  <div class="container">
+
+    <!-- Page introduction -->
+    <div class="section-heading mb-4">
+
+      <p class="eyebrow">
+        <i class="bi bi-qr-code-scan"></i>
+        LOCAL QR SECURITY ANALYSIS
+      </p>
+
+      <h1>QR Code Scanner</h1>
+
+      <p>
+        Decode suspicious QR codes and examine their contents.
+        If a QR code contains a website address, ScamShield AI
+        performs a passive URL security assessment.
+      </p>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-image"></i> Image decoding
+        </span>
+
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-lock"></i> Local processing
+        </span>
+
+        <span class="badge rounded-pill border px-3 py-2">
+          <i class="bi bi-shield-check"></i> URL inspection
+        </span>
+
+      </div>
+
+      <p class="small mt-3">
+        <i class="bi bi-info-circle"></i>
+        QR images are decoded by this application. Websites are
+        never opened automatically.
+      </p>
+
+    </div>
+
+    <div class="row g-4 align-items-start">
+
+      <!-- Upload section -->
+      <div class="col-lg-6">
+
+        <div class="analyzer-form h-100">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h2 class="h4 mb-0">
+              <i class="bi bi-cloud-arrow-up"></i>
+              Upload QR image
+            </h2>
+
+            <span class="badge rounded-pill border">
+              Step 01
+            </span>
+
+          </div>
+
+          <p class="small mb-4">
+            Select an image containing a readable QR code.
+          </p>
+
+          <form
+            method="POST"
+            action="{{ url_for('main.qr_scanner') }}"
+            enctype="multipart/form-data"
+            id="qr-form"
+          >
+
+            <label for="qr_image" class="form-label fw-semibold">
+              Choose QR code image
+            </label>
+
+            <div class="border rounded p-4 text-center mb-3">
+
+              <div class="display-4 mb-3">
+                <i class="bi bi-qr-code"></i>
+              </div>
+
+              <p class="fw-semibold mb-2">
+                Select your QR code image
+              </p>
+
+              <p class="small mb-3">
+                Supported formats: PNG and JPG
+              </p>
+
+              <input
+                type="file"
+                class="form-control"
+                id="qr_image"
+                name="qr_image"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                required
+                aria-describedby="qr-help qr-file-name"
+              >
+
+              <p id="qr-file-name" class="small mt-3 mb-0" aria-live="polite">
+                No image selected
+              </p>
+
+            </div>
+
+            <p id="qr-help" class="small mb-3">
+              <i class="bi bi-info-circle"></i>
+              Maximum file size: 5 MB. Upload a clear image with
+              the complete QR code visible.
+            </p>
+
+            <div class="analyzer-actions d-flex flex-wrap gap-2">
+
+              <button
+                type="submit"
+                class="btn btn-accent"
+                id="qr-submit-button"
+              >
+                <i class="bi bi-qr-code-scan"></i>
+                Decode and Analyze
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-quiet"
+                id="qr-clear-button"
+              >
+                <i class="bi bi-eraser"></i>
+                Clear
+              </button>
+
+            </div>
+
+          </form>
+
+          {% if error %}
+
+            <div class="form-error mt-3" role="alert">
+              <i class="bi bi-exclamation-circle"></i>
+              {{ error }}
+            </div>
+
+          {% endif %}
+
+          <div class="mt-4 pt-3 border-top">
+
+            <p class="small fw-semibold mb-2">
+              <i class="bi bi-shield-lock"></i>
+              Safe QR scanning
+            </p>
+
+            <p class="small mb-0">
+              Decoding a QR code does not require opening its
+              destination. Always examine the decoded contents
+              before taking action.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Result section -->
+      <div class="col-lg-6">
+
+        {% if analysis %}
+
+          <section
+            class="result-panel risk-{{ analysis.url_analysis.risk_level|lower if analysis.url_analysis else 'unknown' }}"
+            id="qr-analysis-result"
+            tabindex="-1"
+            aria-live="polite"
+            aria-labelledby="qr-result-heading"
+          >
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+              <p class="eyebrow mb-0">
+                <i class="bi bi-activity"></i>
+                QR ANALYSIS COMPLETE
+              </p>
+
+              <span class="badge rounded-pill border">
+                Step 02
+              </span>
+
+            </div>
+
+            <h2 id="qr-result-heading" class="h4 mb-3">
+              QR Analysis Result
+            </h2>
+
+            <p class="result-summary">
+              {{ analysis.message }}
+            </p>
+
+            <hr>
+
+            <!-- Decoded contents -->
+            <div class="mb-4">
+
+              <h3 class="h5 mb-3">
+                <i class="bi bi-file-earmark-text"></i>
+                Decoded contents
+              </h3>
+
+              <div class="border rounded p-3 text-break">
+                <code>{{ analysis.decoded_text }}</code>
+              </div>
+
+              <p class="small mt-2 mb-0">
+                Content type:
+                <strong>
+                  {{ analysis.content_type|upper }}
+                </strong>
+              </p>
+
+            </div>
+
+            {% if analysis.content_type == "url" %}
+
+              {% if analysis.url_analysis %}
+
+                {% set result = analysis.url_analysis %}
+
+                <hr>
+
+                <!-- URL assessment -->
+                <div class="mb-4">
+
+                  <h3 class="h5 mb-3">
+                    <i class="bi bi-shield-check"></i>
+                    URL Security Assessment
+                  </h3>
+
+                  <div class="result-heading">
+
+                    <div>
+                      <p class="small mb-1">
+                        Possible risk level
+                      </p>
+                    </div>
+
+                    {% if result.risk_level == "High" %}
+
+                      <span class="risk-badge">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        High risk
+                      </span>
+
+                    {% elif result.risk_level == "Moderate" %}
+
+                      <span class="risk-badge">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Moderate risk
+                      </span>
+
+                    {% else %}
+
+                      <span class="risk-badge">
+                        <i class="bi bi-shield-check"></i>
+                        Low indicators
+                      </span>
+
+                    {% endif %}
+
+                  </div>
+
+                  <p class="result-summary mt-3">
+                    {{ result.summary }}
+                  </p>
+
+                </div>
+
+                <!-- Score overview -->
+                <h3 class="h5 mb-3">
+                  <i class="bi bi-bar-chart"></i>
+                  Risk overview
+                </h3>
+
+                <div class="score-list">
+
+                  <div>
+                    <dt>Warning signs</dt>
+                    <dd>{{ result.indicator_count }}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Heuristic score</dt>
+                    <dd>{{ result.score }}</dd>
+                  </div>
+
+                </div>
+
+                <p class="score-note small mt-3">
+                  <i class="bi bi-info-circle"></i>
+                  The score reflects configured URL warning patterns.
+                  It is not a probability or a confirmed threat detection.
+                </p>
+
+                <hr>
+
+                <!-- Indicators -->
+                <h3 class="h5 mb-3">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  Detected warning signs
+                </h3>
+
+                {% if result.indicators %}
+
+                  <ul class="indicator-list">
+
+                    {% for item in result.indicators %}
+
+                      <li>
+
+                        <h4>{{ item.title }}</h4>
+
+                        <p>{{ item.description }}</p>
+
+                        <p class="matched-text">
+                          <strong>Matched text:</strong>
+                          {{ item.matched_text }}
+                        </p>
+
+                      </li>
+
+                    {% endfor %}
+
+                  </ul>
+
+                {% else %}
+
+                  <div class="border rounded p-3">
+
+                    <p class="mb-0">
+                      <i class="bi bi-check-circle"></i>
+                      No configured URL warning patterns were detected.
+                      This does not establish that the website is safe.
+                    </p>
+
+                  </div>
+
+                {% endif %}
+
+                <hr>
+
+                <!-- Recommendations -->
+                <h3 class="h5 mb-3">
+                  <i class="bi bi-shield-check"></i>
+                  Safety recommendations
+                </h3>
+
+                <ul class="advice-list">
+
+                  {% for recommendation in result.recommendations %}
+
+                    <li>{{ recommendation }}</li>
+
+                  {% endfor %}
+
+                </ul>
+
+                <div class="disclaimer mt-4">
+                  <i class="bi bi-info-circle"></i>
+                  {{ result.disclaimer }}
+                </div>
+
+              {% else %}
+
+                <div class="form-error mt-3" role="alert">
+                  <i class="bi bi-exclamation-circle"></i>
+                  {{ analysis.url_error }}
+                </div>
+
+              {% endif %}
+
+            {% else %}
+
+              <hr>
+
+              <div class="border rounded p-3">
+
+                <h3 class="h5">
+                  <i class="bi bi-file-text"></i>
+                  Text-based QR code
+                </h3>
+
+                <p class="mb-0">
+                  This QR code contains text rather than a supported
+                  web address. Do not follow instructions or share
+                  sensitive information based only on its contents.
+                </p>
+
+              </div>
+
+            {% endif %}
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-shield-lock"></i>
+              The QR code is decoded locally. No website is opened
+              automatically. A low-risk result is not a guarantee of safety.
+            </div>
+
+          </section>
+
+        {% else %}
+
+          <!-- Empty state -->
+          <aside
+            class="result-panel result-empty h-100"
+            aria-label="QR scanner information"
+          >
+
+            <p class="eyebrow">
+              <i class="bi bi-qr-code"></i>
+              YOUR SCAN PREVIEW
+            </p>
+
+            <div class="text-center py-4">
+
+              <div class="display-4 mb-3">
+                <i class="bi bi-qr-code-scan"></i>
+              </div>
+
+              <h2 class="h3">
+                Ready to scan a QR code?
+              </h2>
+
+              <p class="mt-2">
+                Upload an image to decode its contents and
+                inspect any supported web address.
+              </p>
+
+            </div>
+
+            <hr>
+
+            <h3 class="h5 mb-3">
+              How QR security analysis works
+            </h3>
+
+            <ul class="advice-list">
+
+              <li>
+                Upload a PNG or JPG image containing a QR code.
+              </li>
+
+              <li>
+                The application decodes the QR contents locally.
+              </li>
+
+              <li>
+                If the QR contains a URL, its structure is
+                examined using the URL analyzer.
+              </li>
+
+              <li>
+                Review the results before deciding what to do.
+              </li>
+
+            </ul>
+
+            <div class="disclaimer mt-4">
+              <i class="bi bi-exclamation-circle"></i>
+              QR codes can contain misleading links or instructions.
+              Decoding their contents does not establish their safety.
+            </div>
+
+          </aside>
+
+        {% endif %}
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- QR upload interactions -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.getElementById("qr_image");
+    const fileName = document.getElementById("qr-file-name");
+    const clearButton = document.getElementById("qr-clear-button");
+    const qrForm = document.getElementById("qr-form");
+    const submitButton = document.getElementById("qr-submit-button");
+
+    if (!fileInput) return;
+
+    fileInput.addEventListener("change", function () {
+
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+
+            fileName.textContent =
+                file.name + " (" + (file.size / (1024 * 1024)).toFixed(2) + " MB)";
+        } else {
+            fileName.textContent = "No image selected";
+        }
+
+    });
+
+    clearButton.addEventListener("click", function () {
+
+        fileInput.value = "";
+        fileName.textContent = "No image selected";
+
+    });
+
+    qrForm.addEventListener("submit", function () {
+
+        if (!qrForm.checkValidity()) return;
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Decoding...';
+
+        qrForm.setAttribute("aria-busy", "true");
+
+    });
+
+});
+</script>
+
+{% endblock %}

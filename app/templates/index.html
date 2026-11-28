@@ -1,0 +1,1279 @@
+
+{% extends "base.html" %}
+
+{% block title %}ScamShield AI | Cybersecurity Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<section class="hero" id="overview">
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-7">
+
+                <div class="eyebrow">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    DIGITAL SECURITY INTELLIGENCE
+                </div>
+
+                <h1>
+                    Your digital world.
+                    <span class="brand-accent">Better protected.</span>
+                </h1>
+
+                <p class="lead-copy">
+                    Detect suspicious messages, inspect potentially unsafe
+                    URLs, decode QR codes, and get practical cybersecurity
+                    guidance — all from one platform.
+                </p>
+
+                <div class="language-row">
+                    <span>Language support:</span>
+                    <span class="language-chip">English</span>
+                    <span class="language-chip">Roman Urdu</span>
+                </div>
+
+                <div class="hero-actions">
+
+                    <a href="#tools" class="btn btn-accent">
+                        <i class="bi bi-arrow-right-circle me-2"></i>
+                        Explore security tools
+                    </a>
+
+                    <a href="{{ url_for('main.cybersecurity_assistant') }}"
+                       class="btn btn-quiet">
+                        <i class="bi bi-robot me-2"></i>
+                        Ask Cybersecurity Assistant
+                    </a>
+
+                </div>
+
+                <div class="mt-4 small text-secondary">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Analysis uses local prototype rules and does not guarantee safety.
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="status-panel">
+
+                    <div class="status-heading">
+                        <i class="bi bi-activity"></i>
+                        <h2>Platform overview</h2>
+                    </div>
+
+                    <p class="text-secondary small mb-3">
+                        Current project capabilities
+                    </p>
+
+                    <dl>
+
+                        <div>
+                            <dt>
+                                <i class="bi bi-chat-square-text me-2"></i>
+                                Message analysis
+                            </dt>
+                            <dd>ACTIVE</dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                <i class="bi bi-link-45deg me-2"></i>
+                                URL inspection
+                            </dt>
+                            <dd>ACTIVE</dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                <i class="bi bi-qr-code me-2"></i>
+                                QR analysis
+                            </dt>
+                            <dd>ACTIVE</dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                <i class="bi bi-robot me-2"></i>
+                                Cybersecurity assistant
+                            </dt>
+                            <dd>GUIDED</dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                <i class="bi bi-database me-2"></i>
+                                Analysis history
+                            </dt>
+                            <dd>SQLITE</dd>
+                        </div>
+
+                    </dl>
+
+                    <div class="mt-3 pt-3 border-top border-secondary-subtle">
+                        <span class="small text-secondary">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Privacy-conscious analysis history
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ================= DASHBOARD STATISTICS ================= -->
+
+<section class="tools-section" id="analytics">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p class="eyebrow">YOUR SECURITY DASHBOARD</p>
+
+            <h2>Analysis overview</h2>
+
+            <p>
+                An overview of recorded message, URL, and QR analysis activity.
+                Risk categories represent heuristic assessments, not confirmed threats.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- Total analyses -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <article class="tool-card dashboard-stat">
+
+                    <div class="tool-icon">
+                        <i class="bi bi-activity"></i>
+                    </div>
+
+                    <div class="tool-copy">
+                        <p class="stat-label">Total analyses</p>
+                        <h2 class="stat-value">{{ stats.total_analyses }}</h2>
+                        <p>All recorded assessments</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- Low risk -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <article class="tool-card dashboard-stat">
+
+                    <div class="tool-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <div class="tool-copy">
+                        <p class="stat-label">Low risk</p>
+                        <h2 class="stat-value">{{ stats.low_risk }}</h2>
+                        <p>Low-risk classifications</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- Moderate risk -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <article class="tool-card dashboard-stat">
+
+                    <div class="tool-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <div class="tool-copy">
+                        <p class="stat-label">Moderate risk</p>
+                        <h2 class="stat-value">{{ stats.moderate_risk }}</h2>
+                        <p>Moderate-risk classifications</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- High risk -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <article class="tool-card dashboard-stat">
+
+                    <div class="tool-icon">
+                        <i class="bi bi-shield-exclamation"></i>
+                    </div>
+
+                    <div class="tool-copy">
+                        <p class="stat-label">High risk</p>
+                        <h2 class="stat-value">{{ stats.high_risk }}</h2>
+                        <p>High-risk classifications</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= CHART HEADING ================= -->
+
+        <div class="section-heading mt-5">
+
+            <p class="eyebrow">VISUAL INTELLIGENCE</p>
+
+            <h2>Security activity insights</h2>
+
+            <p>
+                Explore recorded assessments through interactive charts
+                and understand how activity is distributed.
+            </p>
+
+        </div>
+
+
+        <!-- ================= RISK AND ANALYZER CHARTS ================= -->
+
+        <div class="row g-4">
+
+            <!-- Risk distribution -->
+
+            <div class="col-lg-5">
+
+                <article class="tool-card h-100 analytics-card">
+
+                    <div class="tool-copy w-100">
+
+                        <h3>
+                            <i class="bi bi-pie-chart me-2"></i>
+                            Risk distribution
+                        </h3>
+
+                        <p>
+                            Breakdown of recorded risk classifications.
+                        </p>
+
+                        <div class="chart-container">
+
+                            <canvas
+                                id="riskChart"
+                                role="img"
+                                aria-label="Risk distribution chart"
+                                data-low="{{ stats.low_risk }}"
+                                data-moderate="{{ stats.moderate_risk }}"
+                                data-high="{{ stats.high_risk }}"
+                                data-unknown="{{ stats.total_analyses - stats.low_risk - stats.moderate_risk - stats.high_risk }}">
+                            </canvas>
+
+                        </div>
+
+                        <p id="riskChartEmpty"
+                           class="text-secondary text-center mt-3 mb-0"
+                           hidden>
+                            No risk assessment data available yet.
+                            Analyze a message, URL or QR code to populate this chart.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- Analyzer activity -->
+
+            <div class="col-lg-7">
+
+                <article class="tool-card h-100 analytics-card">
+
+                    <div class="tool-copy w-100">
+
+                        <h3>
+                            <i class="bi bi-bar-chart-line me-2"></i>
+                            Activity by analyzer
+                        </h3>
+
+                        <p>
+                            Compare the number of recorded assessments
+                            across your security tools.
+                        </p>
+
+                        <div class="chart-container">
+
+                            <canvas
+                                id="activityChart"
+                                role="img"
+                                aria-label="Activity comparison chart"
+                                data-messages="{{ stats.message_analyses }}"
+                                data-urls="{{ stats.url_analyses }}"
+                                data-qr="{{ stats.qr_analyses }}">
+                            </canvas>
+
+                        </div>
+
+                        <p id="activityChartEmpty"
+                           class="text-secondary text-center mt-3 mb-0"
+                           hidden>
+                            No analyzer activity recorded yet.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= SEVEN DAY ACTIVITY TREND ================= -->
+
+        <div class="section-heading mt-5">
+
+            <p class="eyebrow">ACTIVITY OVER TIME</p>
+
+            <h2>Seven-day activity trend</h2>
+
+            <p>
+                Track how many messages, URLs and QR codes
+                have been analyzed over the last seven days.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-12">
+
+                <article class="tool-card analytics-card">
+
+                    <div class="tool-copy w-100">
+
+                        <h3>
+                            <i class="bi bi-graph-up-arrow me-2"></i>
+                            Daily analysis activity
+                        </h3>
+
+                        <p>
+                            Daily comparison of recorded security analyses.
+                        </p>
+
+                        <div class="chart-container">
+
+                            <canvas
+                                id="activityTrendChart"
+                                role="img"
+                                aria-label="Seven-day activity trend chart">
+                            </canvas>
+
+                        </div>
+
+                        <p id="activityTrendEmpty"
+                           class="text-secondary text-center mt-3 mb-0"
+                           hidden>
+                            No activity recorded during this period.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <!-- ================= DASHBOARD INSIGHTS ================= -->
+
+        <div class="section-heading mt-5">
+
+            <p class="eyebrow">INTELLIGENT OBSERVATIONS</p>
+
+            <h2>Dashboard insights</h2>
+
+            <p>
+                Automatically generated observations based on your
+                recorded security analysis activity.
+            </p>
+
+        </div>
+
+        {% set total = stats.total_analyses %}
+        {% set messages = stats.message_analyses %}
+        {% set urls = stats.url_analyses %}
+        {% set qr = stats.qr_analyses %}
+        {% set high = stats.high_risk %}
+        {% set moderate = stats.moderate_risk %}
+        {% set low = stats.low_risk %}
+
+        {% if total > 0 %}
+
+            {% set high_percent = (high / total * 100) | round(1) %}
+            {% set moderate_percent = (moderate / total * 100) | round(1) %}
+            {% set low_percent = (low / total * 100) | round(1) %}
+
+            {% if messages >= urls and messages >= qr %}
+                {% set top_analyzer = "Message Analyzer" %}
+                {% set top_count = messages %}
+            {% elif urls >= messages and urls >= qr %}
+                {% set top_analyzer = "URL Scanner" %}
+                {% set top_count = urls %}
+            {% else %}
+                {% set top_analyzer = "QR Scanner" %}
+                {% set top_count = qr %}
+            {% endif %}
+
+            {% if high >= moderate and high >= low %}
+                {% set dominant_risk = "High" %}
+            {% elif moderate >= low %}
+                {% set dominant_risk = "Moderate" %}
+            {% else %}
+                {% set dominant_risk = "Low" %}
+            {% endif %}
+
+        {% endif %}
+
+        
+<div class="row g-4 dashboard-insights">
+
+    <!-- Most used analyzer -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <article class="tool-card insight-card h-100">
+
+            <div class="tool-icon">
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div class="tool-copy w-100">
+
+                <p class="stat-label">Most-used analyzer</p>
+
+                {% if total > 0 %}
+
+                    <h3 class="insight-value">
+                        {{ top_analyzer }}
+                    </h3>
+
+                    <p>{{ top_count }} recorded assessments</p>
+
+                {% else %}
+
+                    <h3 class="insight-value">No data yet</h3>
+
+                    <p>Start analyzing to generate insights.</p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- Dominant risk -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <article class="tool-card insight-card h-100">
+
+            <div class="tool-icon">
+                <i class="bi bi-shield-exclamation"></i>
+            </div>
+
+            <div class="tool-copy w-100">
+
+                <p class="stat-label">Dominant risk category</p>
+
+                {% if total > 0 %}
+
+                    <h3 class="insight-value">
+                        {{ dominant_risk }}
+                    </h3>
+
+                    <p>Most frequent recorded risk classification</p>
+
+                {% else %}
+
+                    <h3 class="insight-value">No data yet</h3>
+
+                    <p>No risk classifications available.</p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- High risk percentage -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <article class="tool-card insight-card h-100">
+
+            <div class="tool-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <div class="tool-copy w-100">
+
+                <p class="stat-label">High-risk share</p>
+
+                {% if total > 0 %}
+
+                    <h3 class="insight-value">
+                        {{ high_percent }}%
+                    </h3>
+
+                    <p>{{ high }} high-risk classifications</p>
+
+                {% else %}
+
+                    <h3 class="insight-value">0%</h3>
+
+                    <p>No assessments recorded.</p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- Total activity -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <article class="tool-card insight-card h-100">
+
+            <div class="tool-icon">
+                <i class="bi bi-database-check"></i>
+            </div>
+
+            <div class="tool-copy w-100">
+
+                <p class="stat-label">Total activity</p>
+
+                <h3 class="insight-value">
+                    {{ total }}
+                </h3>
+
+                <p>Persistently recorded assessments</p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</div>
+
+
+
+        <!-- ================= RISK BREAKDOWN ================= -->
+
+        <div class="tool-card insight-breakdown mt-4">
+
+            <div class="tool-copy w-100">
+
+                <h3>
+                    <i class="bi bi-pie-chart me-2"></i>
+                    Risk classification breakdown
+                </h3>
+
+                <p>
+                    Distribution of recorded assessments across risk categories.
+                </p>
+
+                {% if total > 0 %}
+
+                    <div class="insight-progress-item">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Low risk</span>
+                            <strong>{{ low_percent }}%</strong>
+                        </div>
+
+                        <div class="progress" role="progressbar"
+                             aria-label="Low risk percentage"
+                             aria-valuenow="{{ low_percent }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar bg-success"
+                                 style="width: {{ low_percent }}%">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="insight-progress-item">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Moderate risk</span>
+                            <strong>{{ moderate_percent }}%</strong>
+                        </div>
+
+                        <div class="progress" role="progressbar"
+                             aria-label="Moderate risk percentage"
+                             aria-valuenow="{{ moderate_percent }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar bg-warning"
+                                 style="width: {{ moderate_percent }}%">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="insight-progress-item">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>High risk</span>
+                            <strong>{{ high_percent }}%</strong>
+                        </div>
+
+                        <div class="progress" role="progressbar"
+                             aria-label="High risk percentage"
+                             aria-valuenow="{{ high_percent }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar bg-danger"
+                                 style="width: {{ high_percent }}%">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-secondary mb-0">
+                        Risk insights will appear after your first analysis.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- ================= END DASHBOARD INSIGHTS ================= -->
+
+        <!-- ================= RECENT ANALYSIS ACTIVITY ================= -->
+
+        <div class="section-heading mt-5">
+
+            <p class="eyebrow">SECURITY MONITORING</p>
+
+            <h2>Recent analysis activity</h2>
+
+            <p>
+                Review the latest security assessments recorded by ScamShield AI.
+            </p>
+
+        </div>
+
+        <article class="tool-card recent-activity-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+                    <h3>
+                        <i class="bi bi-clock-history me-2"></i>
+                        Latest assessments
+                    </h3>
+
+                    <p class="text-secondary mb-0">
+                        Your 10 most recent recorded analyses
+                    </p>
+                </div>
+
+                <span class="badge text-bg-info">
+                    {{ recent_analyses | length }} Records
+                </span>
+
+            </div>
+
+            {% if recent_analyses %}
+
+                <div class="table-responsive">
+
+                    <table class="table recent-activity-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Analyzer</th>
+                                <th>Risk level</th>
+                                <th>Risk score</th>
+                                <th>Warnings</th>
+                                <th>Summary</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in recent_analyses %}
+
+                                <tr>
+
+                                    <td class="text-nowrap">
+                                        {{ item.created_at }}
+                                    </td>
+
+                                    <td>
+                                        <span class="activity-type">
+                                            {{ item.analysis_type | upper }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        {% if item.risk_level == "High" %}
+
+                                            <span class="badge text-bg-danger">
+                                                High
+                                            </span>
+
+                                        {% elif item.risk_level == "Moderate" %}
+
+                                            <span class="badge text-bg-warning">
+                                                Moderate
+                                            </span>
+
+                                        {% elif item.risk_level == "Low" %}
+
+                                            <span class="badge text-bg-success">
+                                                Low
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge text-bg-secondary">
+                                                Unknown
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        {{ item.risk_score }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.warning_count }}
+                                    </td>
+
+                                    <td class="activity-summary">
+                                        {{ item.result_summary }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+
+                    <i class="bi bi-inbox fs-1 text-secondary"></i>
+
+                    <h4 class="mt-3">No analysis history yet</h4>
+
+                    <p class="text-secondary">
+                        Analyze a message, URL or QR code to see your
+                        activity here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+        <!-- ================= END RECENT ACTIVITY ================= -->
+
+    </div>
+
+</section>
+
+
+<!-- ================= CHART.JS ================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Check Chart.js availability.
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    Chart.defaults.color = "#9aafc0";
+
+    Chart.defaults.font.family =
+        "'Plus Jakarta Sans', sans-serif";
+
+
+    // ================= RISK DISTRIBUTION =================
+
+    const riskCanvas = document.getElementById("riskChart");
+
+    if (riskCanvas) {
+
+        const low = Number(riskCanvas.dataset.low);
+        const moderate = Number(riskCanvas.dataset.moderate);
+        const high = Number(riskCanvas.dataset.high);
+        const unknown = Number(riskCanvas.dataset.unknown);
+
+        const total = low + moderate + high + unknown;
+
+        const emptyMessage =
+            document.getElementById("riskChartEmpty");
+
+        if (total === 0) {
+
+            riskCanvas.hidden = true;
+
+            if (emptyMessage) {
+                emptyMessage.hidden = false;
+            }
+
+        } else {
+
+            new Chart(riskCanvas, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Low",
+                        "Moderate",
+                        "High",
+                        "Unknown"
+                    ],
+
+                    datasets: [{
+
+                        data: [
+                            low,
+                            moderate,
+                            high,
+                            unknown
+                        ],
+
+                        backgroundColor: [
+                            "#3ee0c5",
+                            "#f4c66a",
+                            "#f07178",
+                            "#718096"
+                        ],
+
+                        borderColor: "#0e1a26",
+                        borderWidth: 4,
+                        hoverOffset: 8
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "68%",
+
+                    plugins: {
+
+                        legend: {
+
+                            position: "bottom",
+
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+
+                        },
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label: function (context) {
+
+                                    const value = context.raw;
+
+                                    const percentage =
+                                        ((value / total) * 100).toFixed(1);
+
+                                    return (
+                                        context.label +
+                                        ": " +
+                                        value +
+                                        " (" +
+                                        percentage +
+                                        "%)"
+                                    );
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    }
+
+
+    // ================= ANALYZER ACTIVITY =================
+
+    const analyzerCanvas =
+        document.getElementById("activityChart");
+
+    if (analyzerCanvas) {
+
+        const messages =
+            Number(analyzerCanvas.dataset.messages);
+
+        const urls =
+            Number(analyzerCanvas.dataset.urls);
+
+        const qr =
+            Number(analyzerCanvas.dataset.qr);
+
+        const totalActivity = messages + urls + qr;
+
+        const emptyMessage =
+            document.getElementById("activityChartEmpty");
+
+        if (totalActivity === 0) {
+
+            analyzerCanvas.hidden = true;
+
+            if (emptyMessage) {
+                emptyMessage.hidden = false;
+            }
+
+        } else {
+
+            new Chart(analyzerCanvas, {
+
+                type: "bar",
+
+                data: {
+
+                    labels: [
+                        "Messages",
+                        "URLs",
+                        "QR Codes"
+                    ],
+
+                    datasets: [{
+
+                        label: "Recorded analyses",
+
+                        data: [
+                            messages,
+                            urls,
+                            qr
+                        ],
+
+                        backgroundColor: [
+                            "#3ee0c5",
+                            "#7eb0ff",
+                            "#b69cff"
+                        ],
+
+                        borderRadius: 8,
+                        maxBarThickness: 65
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0
+                            },
+
+                            grid: {
+                                color: "rgba(156, 196, 214, 0.10)"
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    }
+
+
+    // ================= SEVEN DAY ACTIVITY TREND =================
+
+    const trendCanvas =
+        document.getElementById("activityTrendChart");
+
+    if (trendCanvas) {
+
+        const activityData = {{ activity_trend | tojson }};
+
+        const activityLabels = activityData.map(
+            item => item.label
+        );
+
+        const messageData = activityData.map(
+            item => item.message_analyses
+        );
+
+        const urlData = activityData.map(
+            item => item.url_analyses
+        );
+
+        const qrData = activityData.map(
+            item => item.qr_analyses
+        );
+
+        const trendTotal = messageData.reduce(
+            (sum, value) => sum + value, 0
+        ) + urlData.reduce(
+            (sum, value) => sum + value, 0
+        ) + qrData.reduce(
+            (sum, value) => sum + value, 0
+        );
+
+        const trendEmptyMessage =
+            document.getElementById("activityTrendEmpty");
+
+        if (trendTotal === 0) {
+
+            trendCanvas.hidden = true;
+
+            if (trendEmptyMessage) {
+                trendEmptyMessage.hidden = false;
+            }
+
+        } else {
+
+            new Chart(trendCanvas, {
+
+                type: "line",
+
+                data: {
+
+                    labels: activityLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Message Analyzer",
+
+                            data: messageData,
+
+                            borderColor: "#3ee0c5",
+
+                            backgroundColor: "rgba(62, 224, 197, 0.12)",
+
+                            tension: 0.4,
+
+                            fill: true
+
+                        },
+
+                        {
+
+                            label: "URL Scanner",
+
+                            data: urlData,
+
+                            borderColor: "#7eb0ff",
+
+                            backgroundColor: "rgba(126, 176, 255, 0.08)",
+
+                            tension: 0.4,
+
+                            fill: false
+
+                        },
+
+                        {
+
+                            label: "QR Scanner",
+
+                            data: qrData,
+
+                            borderColor: "#b69cff",
+
+                            backgroundColor: "rgba(182, 156, 255, 0.08)",
+
+                            tension: 0.4,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+
+                        legend: {
+
+                            display: true,
+
+                            position: "bottom",
+
+                            labels: {
+                                color: "#edf3f8",
+                                usePointStyle: true,
+                                padding: 20
+                            }
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+                                color: "#9aafc0"
+                            },
+
+                            grid: {
+                                color: "rgba(156, 196, 214, 0.08)"
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0,
+                                color: "#9aafc0"
+                            },
+
+                            grid: {
+                                color: "rgba(156, 196, 214, 0.08)"
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
