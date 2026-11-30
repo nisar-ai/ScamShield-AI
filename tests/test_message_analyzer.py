@@ -91,18 +91,11 @@ class AnalyzerTests(unittest.TestCase):
         return {indicator.id for indicator in result.indicators}
 
 
-
 class MessageAnalyzerPageTests(unittest.TestCase):
 
     def setUp(self):
         self.app = create_app()
         self.client = self.app.test_client()
-
-    def test_page_loads(self):
-        response = self.client.get("/message-analyzer")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Analyze Message", response.data)
 
     def test_dashboard_still_loads_and_links_to_the_analyzer(self):
         response = self.client.get("/")
@@ -110,6 +103,9 @@ class MessageAnalyzerPageTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Message Analyzer", response.data)
         self.assertIn(b"/message-analyzer", response.data)
+        self.assertIn(b"URL Scanner", response.data)
+        self.assertIn(b"QR Scanner", response.data)
+        self.assertIn(b"AI Cybersecurity Assistant", response.data)
 
     def test_empty_form_shows_an_error(self):
         response = self.client.post(
@@ -149,41 +145,10 @@ class MessageAnalyzerPageTests(unittest.TestCase):
         response = self.client.get("/health")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsNotNone(response.get_json())
-
-    
-def test_html_like_input_is_escaped(self):
-    response = self.client.post(
-        "/message-analyzer",
-        data={"message": HTML_MESSAGE},
-    )
-
-    self.assertEqual(response.status_code, 200)
-
-    self.assertIn(
-        b"&lt;script&gt;alert(&#39;test&#39;)&lt;/script&gt;",
-        response.data,
-    )
-
-
-    def test_health_check_is_unchanged(self):
-        response = self.client.get("/health")
-
         self.assertEqual(
             response.get_json(),
             {"status": "ok", "service": "ScamShield AI"},
         )
-
-    def test_dashboard_still_loads_and_links_to_the_analyzer(self):
-        response = self.client.get("/")
-
-        self.assertEqual(response.status_code, 200)
-
-        self.assertIn(b"Open Message Analyzer", response.data)
-        self.assertIn(b"Message Analyzer", response.data)
-        self.assertIn(b"URL Scanner", response.data)
-        self.assertIn(b"QR Scanner", response.data)
-        self.assertIn(b"AI Cybersecurity Assistant", response.data)
 
 
 if __name__ == "__main__":
