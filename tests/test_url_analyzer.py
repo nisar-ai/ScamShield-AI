@@ -1,7 +1,7 @@
 
 import unittest
 
-from app.url_analyzer import URLAnalysisError, analyze_url
+from scamshield.url_analyzer import URLAnalysisError, analyze_url
 
 
 class URLAnalyzerTests(unittest.TestCase):

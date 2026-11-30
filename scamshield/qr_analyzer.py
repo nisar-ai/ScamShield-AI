@@ -4,7 +4,7 @@
 import cv2
 import numpy as np
 
-from app.url_analyzer import URLAnalysisError, analyze_url
+from scamshield.url_analyzer import URLAnalysisError, analyze_url
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000

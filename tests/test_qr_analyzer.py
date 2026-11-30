@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from app.qr_analyzer import (
+from scamshield.qr_analyzer import (
     MAX_IMAGE_BYTES,
     MAX_IMAGE_PIXELS,
     QRAnalysisError,
@@ -17,14 +17,14 @@ from app.qr_analyzer import (
 
 class TestQRAnalyzer(unittest.TestCase):
 
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_empty_image_is_rejected(self, mock_decode):
         with self.assertRaises(QRAnalysisError):
             analyze_qr_image(b"")
 
         mock_decode.assert_not_called()
 
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_oversized_image_is_rejected(self, mock_decode):
         image_bytes = b"x" * (MAX_IMAGE_BYTES + 1)
 
@@ -33,12 +33,12 @@ class TestQRAnalyzer(unittest.TestCase):
 
         mock_decode.assert_not_called()
 
-    @patch("app.qr_analyzer.cv2.imdecode", return_value=None)
+    @patch("scamshield.qr_analyzer.cv2.imdecode", return_value=None)
     def test_invalid_image_is_rejected(self, mock_decode):
         with self.assertRaises(QRAnalysisError):
             analyze_qr_image(b"not-an-image")
 
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_image_with_too_many_pixels_is_rejected(self, mock_decode):
         fake_image = SimpleNamespace(
             shape=(
@@ -52,8 +52,8 @@ class TestQRAnalyzer(unittest.TestCase):
         with self.assertRaises(QRAnalysisError):
             analyze_qr_image(b"valid-image-bytes")
 
-    @patch("app.qr_analyzer.cv2.QRCodeDetector")
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.cv2.QRCodeDetector")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_plain_text_qr_is_decoded(
         self, mock_decode, mock_detector
     ):
@@ -74,9 +74,9 @@ class TestQRAnalyzer(unittest.TestCase):
         )
         self.assertIsNone(result["url_analysis"])
 
-    @patch("app.qr_analyzer.analyze_url")
-    @patch("app.qr_analyzer.cv2.QRCodeDetector")
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.analyze_url")
+    @patch("scamshield.qr_analyzer.cv2.QRCodeDetector")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_url_qr_is_sent_to_url_analyzer(
         self, mock_decode, mock_detector, mock_analyze_url
     ):
@@ -105,8 +105,8 @@ class TestQRAnalyzer(unittest.TestCase):
         self.assertEqual(result["url_analysis"]["risk_level"], "Low")
         mock_analyze_url.assert_called_once_with("https://example.com")
 
-    @patch("app.qr_analyzer.cv2.QRCodeDetector")
-    @patch("app.qr_analyzer.cv2.imdecode")
+    @patch("scamshield.qr_analyzer.cv2.QRCodeDetector")
+    @patch("scamshield.qr_analyzer.cv2.imdecode")
     def test_unreadable_qr_is_rejected(
         self, mock_decode, mock_detector
     ):

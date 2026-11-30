@@ -4,7 +4,7 @@
 import unittest
 
 from app import create_app
-from app.message_analyzer import AnalysisError, analyze_message
+from scamshield.message_analyzer import AnalysisError, analyze_message
 
 
 OTP_MESSAGE = "Your bank account will be blocked. Send your OTP immediately."

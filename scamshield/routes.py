@@ -11,30 +11,30 @@ from flask import (
     redirect,
     url_for,
 )
-from app.database import (
+from scamshield.database import (
     record_analysis,
     get_activity_trend,
 )
 
-from app.message_analyzer import (
+from scamshield.message_analyzer import (
     EXAMPLE_MESSAGE,
     AnalysisError,
     analyze_message,
 )
 
-from app.url_analyzer import (
+from scamshield.url_analyzer import (
     MAX_URL_LENGTH,
     URLAnalysisError,
     analyze_url,
 )
 
-from app.qr_analyzer import (
+from scamshield.qr_analyzer import (
     MAX_IMAGE_BYTES,
     QRAnalysisError,
     analyze_qr_image,
 )
 
-from app.assistant import (
+from scamshield.assistant import (
     AssistantError,
     get_contextual_response,
 )
@@ -89,7 +89,7 @@ TOOLS = [
 def index():
     """Show the dashboard with live analysis statistics."""
 
-    from app.database import (
+    from scamshield.database import (
         get_dashboard_stats,
         get_recent_analyses,
         get_activity_trend,

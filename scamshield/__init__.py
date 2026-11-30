@@ -25,11 +25,11 @@ def create_app(config_class=Config):
     )
 
     # Register application routes.
-    from app.routes import main
+    from scamshield.routes import main
     app.register_blueprint(main)
 
-    # Initialize the configured SQLite database.
-    from app.database import initialize_database
+    # Initialize the configured database.
+    from scamshield.database import initialize_database
     initialize_database(app)
 
     return app

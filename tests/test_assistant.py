@@ -3,7 +3,7 @@
 
 import unittest
 
-from app.assistant import (
+from scamshield.assistant import (
     AssistantError,
     get_assistant_response,
     get_contextual_response,

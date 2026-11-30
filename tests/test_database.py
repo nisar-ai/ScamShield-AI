@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from app import create_app
-from app.database import (
+from scamshield.database import (
     get_dashboard_stats,
     get_db_connection,
     get_recent_analyses,
