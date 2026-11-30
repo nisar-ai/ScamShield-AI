@@ -42,6 +42,25 @@ from scamshield.assistant import (
 
 # Create the blueprint before defining any routes.
 main = Blueprint("main", __name__)
+@main.route("/robots.txt")
+def robots_txt():
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Sitemap: https://scam-shield-ai-tawny.vercel.app/sitemap.xml\n"
+    ), 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
+@main.route("/sitemap.xml")
+def sitemap_xml():
+    sitemap = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://scam-shield-ai-tawny.vercel.app/</loc>
+    </url>
+</urlset>
+"""
+    return sitemap, 200, {"Content-Type": "application/xml; charset=utf-8"}
 
 
 # Dashboard cards
